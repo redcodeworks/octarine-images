@@ -2,9 +2,16 @@
 # One package or @group per line; blank lines and #-comments are ignored.
 # Anything nice to have but not essential goes in optional-fedora.txt (never here).
 
-# --- GPU toolkits are NOT in the image: `dna-gpu rocm` / `dna-gpu cuda` install them on demand with dnf inside
-# the box and export the CLI tools to the host (see CLAUDE.md). dnf5-plugins gives `dnf config-manager addrepo`
+# --- ROCm userspace for the AMD GPU (RX 9070 XT, gfx1201): rocminfo, rocm-smi, HIP runtime, OpenCL, hipcc.
+# libdrm-devel is here only because rocm-smi needs the unversioned libdrm_amdgpu.so, which only the -devel package ships.
+# CUDA is NOT in the image: `dna-gpu cuda` installs it on demand (see CLAUDE.md). dnf5-plugins gives `dnf config-manager addrepo`
 # (needed for NVIDIA's repository). ---
+rocminfo
+rocm-smi
+rocm-hip
+rocm-opencl
+hipcc
+libdrm-devel
 dnf5-plugins
 
 # --- Python tooling: uv installs and manages the Pythons and venvs (never the system Python) ---
