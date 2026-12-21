@@ -28,10 +28,11 @@ echo "ok: no user-specific content in /home or /etc/passwd"
 # critical tools only (optional-fedora.txt packages are never required)
 run uv --version
 echo "ok: uv"
-# no GPU toolkit in the image (dna-gpu installs ROCm or CUDA on demand)
-for t in rocminfo nvcc; do ! command -v "${t}" >/dev/null || fail "${t} is in the image; GPU toolkits belong to dna-gpu"; done
+# ROCm userspace is in the image (required-fedora.txt); CUDA is not (dna-gpu cuda installs it on demand)
+for t in rocminfo rocm-smi hipcc; do command -v "${t}" >/dev/null || fail "${t} missing (ROCm userspace is part of the image)"; done
+! command -v nvcc >/dev/null || fail "nvcc is in the image; CUDA belongs to dna-gpu"
 rpm -q dnf5-plugins >/dev/null || fail "dnf5-plugins missing (dna-gpu cuda needs config-manager)"
-echo "ok: no GPU toolkit in the image, dnf5-plugins present"
+echo "ok: ROCm tools present, no CUDA, dnf5-plugins present"
 
 # the server stack tooling is installed and its shipped files pass the static checks
 run dna-stack list

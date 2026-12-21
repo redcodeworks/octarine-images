@@ -137,6 +137,16 @@ swtpm-tools
 dnsmasq
 edk2-ovmf
 
+# --- IDE support (JetBrains IDEs run inside the box; X11 and accessibility libraries they load) and the Python linter ---
+libXtst
+libXrandr
+libXdamage
+libXcomposite
+atk
+at-spi2-atk
+at-spi2-core
+ruff
+
 # --- Language toolchain managers (from dnf; SDKMAN and nvm are runtime installs) ---
 uv
 rustup

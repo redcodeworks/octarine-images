@@ -6,7 +6,7 @@ Ready-made containers for [distrobox](https://distrobox.it) (development, gaming
 |---|---|
 | [`fedora-toolbox`](fedora-toolbox/) | Development box: compilers and build tools, common `-devel` libraries, `uv`, `rustup`, `fish`; the same developer tools as the dx edition of octarine-os |
 | [`fedora-gaming`](fedora-gaming/) | Gaming box: Steam, gamescope, MangoHud, GameMode and the Vulkan stack on Fedora's Mesa; the same games as the gx edition of octarine-os, minus Sunshine |
-| [`dna-toolbox`](dna-toolbox/) | Data, analytics and AI box: Python and JVM data tooling, GPU toolkits (ROCm or CUDA) installed on demand with `dna-gpu`, plus `dna-stack` to start lakehouse server containers (Postgres, SeaweedFS, Lakekeeper, Trino, and more) on your host from the box; work in progress |
+| [`dna-toolbox`](dna-toolbox/) | Data, analytics and AI box: Python and JVM data tooling, ROCm userspace for AMD GPUs included, CUDA installed on demand with `dna-gpu`, plus `dna-stack` to start lakehouse server containers (Postgres, SeaweedFS, Lakekeeper, Trino, and more) on your host from the box; work in progress |
 | [`datastore-images`](datastore-images/) | The lakehouse datastore (PostgreSQL, Valkey, SeaweedFS, Kafka as rootless Podman services) as a small signed bundle with a `datastore` command to install, set up and run it (see its README); not a box yet |
 | [`datastore`](datastore/) | The lakehouse datastore as one box: PostgreSQL, Valkey, SeaweedFS and Kafka running side by side in a distrobox with its own systemd, for local development (see its README) |
 
