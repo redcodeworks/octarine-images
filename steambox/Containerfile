@@ -1,0 +1,34 @@
+# Build context is mounted, not copied into the final image (the context is this directory).
+FROM scratch AS ctx
+COPY build_files /build_files
+COPY packages /packages
+COPY files /files
+
+# Base: Universal Blue's steambox-gnome (Arch, github.com/ublue-os/toolboxes), tag 20260621 at the time of pinning.
+# The digest is verified against ublue-toolboxes.pub in CI before the build (.github/scripts/verify-base.sh). The AUR-built
+# packages (vkbasalt, obs-vkcapture, lib32-*, protontricks, steamcmd) stay exactly as the base ships them.
+FROM ghcr.io/ublue-os/steambox-gnome:latest@sha256:aedb5571d398ca0368f273efc28ef70dd5553c88c6eb6d0c72e6990d66af488c
+
+# Build values passed by CI (podman build --build-arg ...); no secrets
+ARG IMAGE_VERSION=dev
+ARG IMAGE_REVISION=unknown
+ARG IMAGE_CREATED=unknown
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    bash /ctx/build_files/build.sh
+
+# Labels are set after the build step so changing the build args does not invalidate the build cache.
+# They are explicit so nothing from the base is republished (no inherited maintainer email).
+LABEL maintainer="redcodeworks/octarine-images" \
+      org.opencontainers.image.authors="redcodeworks" \
+      org.opencontainers.image.vendor="redcodeworks" \
+      org.opencontainers.image.title="steambox" \
+      org.opencontainers.image.description="Steam box for distrobox on Arch: Universal Blue steambox-gnome plus gamescope and GameMode (private image)" \
+      org.opencontainers.image.url="https://github.com/redcodeworks/octarine-images" \
+      org.opencontainers.image.documentation="https://github.com/redcodeworks/octarine-images" \
+      org.opencontainers.image.source="https://github.com/redcodeworks/octarine-images" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.base.name="ghcr.io/ublue-os/steambox-gnome:latest" \
+      org.opencontainers.image.version="${IMAGE_VERSION}" \
+      org.opencontainers.image.revision="${IMAGE_REVISION}" \
+      org.opencontainers.image.created="${IMAGE_CREATED}"
