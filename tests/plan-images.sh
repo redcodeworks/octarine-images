@@ -141,6 +141,18 @@ case "${real}" in
 *) bad "real repo image list lacks fedora-gaming: ${real}" ;;
 esac
 
+case "${real}" in
+*"steambox steambox"*) ok "real repo: steambox/ publishes as steambox" ;;
+*) bad "real repo image list lacks steambox: ${real}" ;;
+esac
+
+# steambox is not in the weekly schedule (IMAGE_SCHEDULE=false)
+sched=$(REPO_ROOT="${src}" "${src}/.github/scripts/plan-images.sh" schedule "" "" | python3 -I -c 'import json,sys; print(" ".join(e["image"] for e in json.load(sys.stdin)["include"]))')
+case " ${sched} " in
+*" steambox "*) bad "steambox is in the weekly schedule: ${sched}" ;;
+*) ok "real repo: steambox is left out of the weekly schedule" ;;
+esac
+
 echo
 echo "${pass} passed, ${failn} failed"
 ((failn == 0))

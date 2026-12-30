@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Exit SteamOS
+Comment=Close Steam. In the SteamOS session this ends the session and returns to the login screen.
+Exec=/usr/bin/steam -shutdown
+Icon=steam
+Terminal=false
+Categories=Game;
