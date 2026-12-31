@@ -169,6 +169,22 @@ jobs:
           } >> "${GITHUB_ENV}"
           echo "Channel: tag=${tag} publish=${publish}"
 
+      # Only an image whose directory has base-verify.env is checked (steambox: the Universal Blue base digest
+      # against the key of ublue-os/toolboxes); fails closed, before anything is pulled into a build
+      - name: Install Cosign (base verification)
+        if: ${{ hashFiles(format('{0}/base-verify.env', inputs.image_dir)) != '' }}
+        uses: ./.github/actions/setup-tool
+        with:
+          tool: cosign
+
+      - name: Verify the pinned base image
+        env:
+          DIR: ${{ inputs.image_dir }}
+        run: .github/scripts/verify-base.sh "${DIR}"
+
+      - name: Disk before the build
+        run: df -h / /var/lib/containers 2>/dev/null || df -h /
+
       # A failed dnf resolution (missing or renamed package) fails here, loudly.
       - name: Build image
         env:
@@ -182,6 +198,12 @@ jobs:
             --build-arg IMAGE_CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             -t "localhost/${LOCAL_NAME}:${TAG}" \
             -t "localhost/${LOCAL_NAME}:${DATED_TAG}" "${context}"
+
+      # Disk and image size are reported only (no limit yet): a large base such as steambox can fill the runner
+      - name: Report disk and image size
+        run: |
+          df -h / /var/lib/containers 2>/dev/null || df -h /
+          echo "image size: $(podman image inspect "localhost/${LOCAL_NAME}:${TAG}" --format '{{.Size}}' | awk '{printf "%.0f MiB", $1/1048576}')"
 
       # Every tag that is pushed must exist locally (testing also has testing-<short sha>)
       - name: Tag image

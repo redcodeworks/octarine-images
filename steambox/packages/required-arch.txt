@@ -1,0 +1,8 @@
+# Official Arch repository packages added on top of ghcr.io/ublue-os/steambox-gnome (nothing from the AUR is built here).
+# The base already carries steam, mangohud, the 32-bit Vulkan/Pipewire/OpenAL set, pipewire-pulse/-alsa/-jack,
+# vulkan-mesa-layers, glibc-locales and wxwidgets-gtk3; the build log lists what pacman skipped as up to date.
+gamescope
+gamemode
+lib32-gamemode
+# 64-bit RADV: the base lists only lib32-vulkan-radeon explicitly
+vulkan-radeon
