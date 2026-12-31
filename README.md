@@ -32,7 +32,7 @@ distrobox create --name fedora-toolbox --image ghcr.io/redcodeworks/fedora-toolb
 distrobox enter fedora-toolbox
 ```
 
-Use the `fedora-gaming` and `dna-toolbox` images the same way (`steambox` is private: log in to `ghcr.io` first). The `datastore` box needs a few extra options and a setup step: see [`datastore/README.md`](datastore/README.md). `:latest` is the current release; `latest-<YYYYMMDD>-<short sha>` pins a date; `:testing` is the preview. The images contain nothing personal, so a box works with your real home. Language managers such as SDKMAN and nvm are not included: install them inside the box.
+Use the `fedora-gaming` and `dna-toolbox` images the same way (`steambox` is private: log in to `ghcr.io` first; it is a single large layer, so every update downloads the whole image again). The `datastore` box needs a few extra options and a setup step: see [`datastore/README.md`](datastore/README.md). `:latest` is the current release; `latest-<YYYYMMDD>-<short sha>` pins a date; `:testing` is the preview. The images contain nothing personal, so a box works with your real home. Language managers such as SDKMAN and nvm are not included: install them inside the box.
 
 To check a download:
 

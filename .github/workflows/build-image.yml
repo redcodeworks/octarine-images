@@ -192,7 +192,11 @@ jobs:
         run: |
           # the build context is the image directory unless image.env sets BUILD_CONTEXT
           context=$(.github/scripts/images.sh context "${DIR}")
-          podman build --pull=newer -f "${DIR}/Containerfile" \
+          # IMAGE_SQUASH=true (image.env): one layer. --squash-all, not --squash: only --squash-all also merges
+          # the base image's layers (--squash leaves them), which is what drops files the build replaced
+          flags=()
+          if [[ "$(.github/scripts/images.sh squash "${DIR}")" == "true" ]]; then flags+=(--squash-all); fi
+          podman build --pull=newer "${flags[@]}" -f "${DIR}/Containerfile" \
             --build-arg IMAGE_VERSION="${DATED_TAG}" \
             --build-arg IMAGE_REVISION="${GITHUB_SHA}" \
             --build-arg IMAGE_CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -204,6 +208,7 @@ jobs:
         run: |
           df -h / /var/lib/containers 2>/dev/null || df -h /
           echo "image size: $(podman image inspect "localhost/${LOCAL_NAME}:${TAG}" --format '{{.Size}}' | awk '{printf "%.0f MiB", $1/1048576}')"
+          echo "layers: $(podman image inspect "localhost/${LOCAL_NAME}:${TAG}" --format '{{len .RootFS.Layers}}')"
 
       # Every tag that is pushed must exist locally (testing also has testing-<short sha>)
       - name: Tag image

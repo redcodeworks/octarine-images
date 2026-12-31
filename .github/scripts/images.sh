@@ -6,6 +6,7 @@
 #   images.sh json            {"include":[{"image":"<name>","dir":"<dir>"}, ...]}
 #   images.sh resolve <x>     "<dir> <name>" for an image given by directory or name (error if unknown)
 #   images.sh context <dir>   the build context of an image directory (default: the directory)
+#   images.sh squash <dir>    "true" or "false": whether image.env sets IMAGE_SQUASH=true (single-layer build)
 #   images.sh data-files <dir>  the <repo path>:<image path> pairs a list image must carry (image.env DATA_FILES)
 #   images.sh data-check <dir>  the script that checks the extracted files of a built list image (image.env DATA_CHECK)
 #
@@ -59,6 +60,9 @@ image_extra_paths() { _env_var "$1" EXTRA_PATHS; }
 # IMAGE_SCHEDULE=false: the weekly schedule does not rebuild this image
 image_scheduled() { [[ "$(_env_var "$1" IMAGE_SCHEDULE)" != "false" ]]; }
 
+# IMAGE_SQUASH=true: build as ONE layer (podman build --squash-all, base layers included)
+image_squash() { [[ "$(_env_var "$1" IMAGE_SQUASH)" == "true" ]]; }
+
 # DATA_FILES (list images): "<repo path>:<path in the image>" pairs, space separated; the build compares them.
 # A directory as the repo path stands for every file below it (to the same path below the image path).
 image_data_files() {
@@ -107,10 +111,11 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
 	json) image_json ;;
 	resolve) resolve_image "${2:?image}" ;;
 	context) image_context "${2:?dir}" ;;
+	squash) if image_squash "${2:?dir}"; then echo true; else echo false; fi ;;
 	data-files) image_data_files "${2:?dir}" ;;
 	data-check) image_data_check "${2:?dir}" ;;
 	*)
-		echo "usage: images.sh list|json|resolve <image>|context <dir>|data-files <dir>|data-check <dir>" >&2
+		echo "usage: images.sh list|json|resolve <image>|context <dir>|squash <dir>|data-files <dir>|data-check <dir>" >&2
 		exit 2
 		;;
 	esac
