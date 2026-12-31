@@ -41,6 +41,11 @@ for j in ("result", "signed"):
 r("pull_request" not in (wf / "build.yml").read_text().replace("There is no pull_request trigger", ""), "build.yml: no pull_request reference left")
 r("pull_request" not in (wf / "build-image.yml").read_text(), "build-image.yml: no pull_request reference")
 
+bi = (wf / "build-image.yml").read_text()
+r(bi.count("flags+=(--squash-all)") == 1 and 'images.sh squash "${DIR}"' in bi, "build-image.yml: --squash-all only through the IMAGE_SQUASH switch")
+r('podman build --pull=newer "${flags[@]}" -f' in bi, "build-image.yml: the build step passes the switch flags and keeps --pull=newer")
+r(" --squash " not in bi, "build-image.yml: no plain --squash (it leaves the base layers)")
+
 rt, ron = load("require-testing-branch.yml")
 r(ron["pull_request"]["branches"] == ["main"] and "require-testing-branch" in rt["jobs"] and rt["jobs"]["require-testing-branch"]["name"] == "require-testing-branch", "require-testing-branch.yml: pull requests into main, check name unchanged")
 r("test" not in {j["name"] for n in ("build.yml", "require-testing-branch.yml") for j in yaml.safe_load((wf / n).read_text())["jobs"].values() if "name" in j}, "no other workflow has a job named test")
