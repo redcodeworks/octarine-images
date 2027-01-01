@@ -120,6 +120,12 @@ ctx=$(REPO_ROOT="${repo}" "${repo}/.github/scripts/images.sh" context alpha)
 if [[ "${ctx}" == "." ]]; then ok "images.sh context: BUILD_CONTEXT=. is the repository root"; else bad "context alpha: ${ctx}"; fi
 ctx=$(REPO_ROOT="${repo}" "${repo}/.github/scripts/images.sh" context beta)
 if [[ "${ctx}" == "beta" ]]; then ok "images.sh context: default is the image directory"; else bad "context beta: ${ctx}"; fi
+# IMAGE_SQUASH=true is read by images.sh squash; every other image answers false
+printf 'IMAGE_SQUASH=true\n' >>"${repo}/beta/image.env"
+sq=$(REPO_ROOT="${repo}" "${repo}/.github/scripts/images.sh" squash beta)
+if [[ "${sq}" == "true" ]]; then ok "images.sh squash: IMAGE_SQUASH=true gives true"; else bad "squash beta: ${sq}"; fi
+sq=$(REPO_ROOT="${repo}" "${repo}/.github/scripts/images.sh" squash alpha)
+if [[ "${sq}" == "false" ]]; then ok "images.sh squash: default is false"; else bad "squash alpha: ${sq}"; fi
 g reset -q --hard "${c9}"
 
 # A removed image directory is not built
@@ -135,6 +141,14 @@ case "${real}" in
 *"fedora-toolbox fedora-toolbox"*) ok "real repo: fedora-toolbox/ publishes as fedora-toolbox" ;;
 *) bad "real repo image list: ${real}" ;;
 esac
+
+# The real repo: only steambox builds as one layer
+for d in $(REPO_ROOT="${src}" "${src}/.github/scripts/images.sh" list | cut -f1); do
+	got=$(REPO_ROOT="${src}" "${src}/.github/scripts/images.sh" squash "${d}")
+	want=false
+	[[ "${d}" == "steambox" ]] && want=true
+	if [[ "${got}" == "${want}" ]]; then ok "real repo: ${d} squash=${want}"; else bad "real repo: ${d} squash=${got}, want ${want}"; fi
+done
 
 case "${real}" in
 *"fedora-gaming fedora-gaming"*) ok "real repo: fedora-gaming/ publishes as fedora-gaming" ;;
